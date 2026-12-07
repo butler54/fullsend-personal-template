@@ -1,0 +1,82 @@
+# fullsend per-repo configuration
+# https://github.com/fullsend-ai/fullsend
+version: "1"
+
+# Constraint: pi runtime (not claude code).
+runtime: pi
+
+# Roles determine which GitHub Apps/credentials are provisioned.
+roles:
+    - triage
+    - coder
+    - review
+    - fix
+    - retro
+    - prioritize
+
+# Repo-scoped: allowed_targets lists issue-creation destinations BEYOND the
+# source repository; the source repo is always implicitly allowed. An empty
+# github block grants no cross-repo issue creation.
+tracker:
+    github: {}
+
+# URL prefixes remote resources (harnesses, skills, policies) may be fetched
+# from. These are the compiled defaults and are REQUIRED: the built-in agents
+# resolve from fullsend-ai/agents.
+allowed_remote_resources:
+    - https://raw.githubusercontent.com/fullsend-ai/fullsend/
+    - https://raw.githubusercontent.com/fullsend-ai/agents/
+
+# All inference through the enmaas gateway, free open-weight models only.
+# - url must NOT end in /v1 (the runner appends /v1/... itself)
+# - auth: api-key selects the API-key credential mode, reading
+#   FULLSEND_INFERENCE_GATEWAY_API_KEY. No `audience` in this mode.
+inference:
+    gateway:
+        url: https://api.enmaas.devshift.net
+        auth: api-key
+        models:
+            rits/zai-org/glm-5-3:
+                api: openai-completions
+            rits/deepseek-ai/DeepSeek-V4.1-Flash-1017:
+                api: openai-completions
+            rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4:
+                api: openai-completions
+
+# Pin every built-in agent to a gateway model (otherwise the harness default
+# resolves to anthropic-vertex/claude-opus-5-5). Names: code, NOT coder.
+agents:
+    - name: triage
+      runtime: pi
+      model: gateway/rits/zai-org/glm-5-3
+    - name: code
+      runtime: pi
+      model: gateway/rits/zai-org/glm-5-3
+    - name: fix
+      runtime: pi
+      model: gateway/rits/zai-org/glm-5-3
+    - name: review
+      runtime: pi
+      model: gateway/rits/zai-org/glm-5-3
+      # pr-review personas each carry their own frontmatter model (would
+      # resolve to Vertex); every persona needs an explicit override.
+      subagents:
+          correctness: gateway/rits/zai-org/glm-5-3
+          security: gateway/rits/zai-org/glm-5-3
+          challenger: gateway/rits/zai-org/glm-5-3
+          risk-assessment: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+          intent-coherence: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+          cross-repo-contracts: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+          security-triage: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+          docs-currency: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
+          style-conventions: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
+          user-experience: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
+    - name: retro
+      runtime: pi
+      model: gateway/rits/zai-org/glm-5-3
+      # retro's children name no persona, so "default" covers them.
+      subagents:
+          default: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+    - name: prioritize
+      runtime: pi
+      model: gateway/rits/zai-org/glm-5-3
