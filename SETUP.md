@@ -37,13 +37,13 @@ fullsend repos status  -f repos.yaml      # read-only drift check
 fullsend repos install -f repos.yaml --dry-run
 fullsend repos install -f repos.yaml butler54/sandboxctl butler54/containers \
                          butler54/minilab tempest-concorde/fw-os \
-                         tempest-concorde/fw-app tempest-concorde/fw-cicd \
-                         butler54/coco-pattern        # wave 1 only, by selector
+                         tempest-concorde/fw-app tempest-concorde/fw-cicd   # wave 1 only, by selector
 ```
 
 Never run an unfiltered `repos install` on the first pass — converge wave 1 by
 selector. Forks (coco-pattern, trustee-bootstrap, enhancement-proposals,
-layered-zero-trust) follow [docs/fork-workflow.md](docs/fork-workflow.md).
+layered-zero-trust, sandboxed-containers-chart, sandboxed-policies-chart,
+trustee-chart, k8s-netperf) follow [docs/fork-workflow.md](docs/fork-workflow.md).
 
 ## Gotchas (all verified against v0.58.0 source)
 

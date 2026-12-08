@@ -17,9 +17,9 @@
 #
 # Install waves (positional selectors; converge selectively, never unfiltered
 # on the first pass):
-#   wave 1 (P0):  sandboxctl, containers, minilab, fw-os, fw-app, fw-cicd,
-#                 coco-pattern
-#   wave 2 (P1):  everything below the wave marker
+#   wave 1 (P0):  sandboxctl, containers, minilab, fw-os, fw-app, fw-cicd
+#   wave 2 (P1):  everything below the wave marker (13 repos, incl. the
+#                 fork-profile entries and nas)
 version: 1
 
 defaults:
@@ -96,10 +96,15 @@ github:
     - name: tempest-concorde/fw-app
     - name: tempest-concorde/fw-cicd
 
-    # ---- wave 1 (P0): upstream-contributing fork ----
-    # Fork profile: review only on explicit /fs-review, no auto-code from
-    # triage (discretionary), no cross-repo issue creation (inherited from
-    # defaults). See docs/fork-workflow.md for the upstream procedure.
+    # ---- wave 2 (P1): everything below installs only after wave 1 is
+    # proven. Converge with explicit selectors, never unfiltered. ----
+    # Fork profile (anchor, aliased by every fork entry below): review only
+    # on explicit /fs-review, no auto-code from triage (discretionary), no
+    # cross-repo issue creation (inherited from defaults). The YAML alias is
+    # verified: fullsend's loader expands it into every referencing entry.
+    # The first `repos install` rewrites repos.yaml (trace_context) and
+    # expands the anchors at that point.
+    # See docs/fork-workflow.md for the upstream procedure.
     - name: butler54/coco-pattern
       config: &fork_profile
         agents:
@@ -116,9 +121,6 @@ github:
               && has(event.transition.comment.command)
               && event.transition.comment.command == "/fs-review"
               && event.actor.kind == "human"
-
-    # ---- wave 2 (P1): everything below installs only after wave 1 is
-    # proven. Converge with explicit selectors, never unfiltered. ----
     - name: butler54/trustee-bootstrap
       config: *fork_profile
     - name: butler54/mdformat-frontmatter
@@ -129,12 +131,19 @@ github:
       config: *fork_profile
     - name: butler54/layered-zero-trust
       config: *fork_profile
+    - name: butler54/sandboxed-containers-chart
+      config: *fork_profile
+    - name: butler54/sandboxed-policies-chart
+      config: *fork_profile
+    - name: butler54/trustee-chart
+      config: *fork_profile
+    - name: butler54/k8s-netperf
+      config: *fork_profile
+    - name: butler54/nas
 
     # Deliberately EXCLUDED (do not add without reading docs/fork-workflow.md):
     # - butler54/osac: upstream already ships .fullsend/ in the fork's
     #   default branch; install would rewrite it and guarantee a permanent
     #   diff against upstream. Needs a dedicated decision.
-    # - butler54/nas: appears to be a TLS-material store; fullsend adds
-    #   nothing and reviews nothing there.
     # - every *-gsd private twin: automation mirrors; the public repos are
     #   the merge targets.
