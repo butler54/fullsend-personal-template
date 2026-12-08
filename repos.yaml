@@ -207,3 +207,6 @@ github:
                 - name: review
                   trigger: event.transition.kind == "comment_added" && has(event.transition.comment.command) && event.transition.comment.command == "/fs-review" && event.actor.kind == "human"
         - name: butler54/nas
+        - {name: tempest-concorde/fedora-bootc-pi}
+        - {name: tempest-concorde/rhel-dev}
+        - {name: tempest-concorde/perses-dashboard}

@@ -54,7 +54,8 @@ of record for what the manifest means — do not document intent in repos.yaml.
   trustee-bootstrap, mdformat-frontmatter, multitenant-ingress,
   confidential-samples-and-testing, sandboxctl-cicd, enhancement-proposals,
   layered-zero-trust, sandboxed-containers-chart, sandboxed-policies-chart,
-  trustee-chart, k8s-netperf, nas
+  trustee-chart, k8s-netperf, nas, fedora-bootc-pi, rhel-dev,
+  perses-dashboard
 - **Excluded:** `osac` (upstream ships `.fullsend/` in the fork's default
   branch; install would rewrite it and guarantee a permanent diff vs
   upstream); every `*-gsd` private twin (automation mirrors; the public
