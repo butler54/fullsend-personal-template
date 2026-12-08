@@ -23,10 +23,37 @@ Reference files from a working v0.58.0 deployment (tested 12/12 E2E: triage → 
 6. Validate: `fullsend lint --fullsend-dir .fullsend` and (with `FULLSEND_INFERENCE_GATEWAY_API_KEY` exported) `fullsend inference gateway status <owner/repo> --fullsend-dir .fullsend`.
 7. Smoke test: file an issue → triage bot comments + labels; then `/fs-code` on the issue, review runs on the PR, merge → retro.
 
+## Fleet install (multiple repos, multiple owners)
+
+`repos.yaml` in this repo is the fleet manifest for `fullsend repos install`
+(butler54 + tempest-concorde; tokyo-brunch deliberately absent). It replaces
+per-repo `fullsend github setup` for every repo it lists: `defaults.config`
+renders into each repo's `.fullsend/config.yaml`, so the agent/model/effort
+matrix lives in exactly one place.
+
+```sh
+export GH_TOKEN="$(gh auth token)"        # classic PAT, repo+workflow scopes
+fullsend repos status  -f repos.yaml      # read-only drift check
+fullsend repos install -f repos.yaml --dry-run
+fullsend repos install -f repos.yaml butler54/sandboxctl butler54/containers \
+                         butler54/minilab tempest-concorde/fw-os \
+                         tempest-concorde/fw-app tempest-concorde/fw-cicd   # wave 1 only, by selector
+```
+
+Never run an unfiltered `repos install` on the first pass — converge wave 1 by
+selector. Forks (coco-pattern, trustee-bootstrap, enhancement-proposals,
+layered-zero-trust, sandboxed-containers-chart, sandboxed-policies-chart,
+trustee-chart, k8s-netperf) follow [docs/fork-workflow.md](docs/fork-workflow.md).
+
 ## Gotchas (all verified against v0.58.0 source)
 
 - Gateway URL must **not** end in `/v1` — hard validation error; the runner appends `/v1/...` itself.
 - `auth: api-key`, never `audience: api-key` (`audience` is OIDC-mode only).
+- **Five** apps per owner: `fullsend-ai-triage/coder/review/retro/prioritize`. There is **no `fullsend-ai-fix`** — `fix` shares the coder app. Nothing verifies an app installation; a missing one surfaces only at the first agent run as a mint `422 repository not covered by the GitHub App installation`.
+- **The hosted mint is public mode** (verified 2026-12-08 by probe on `tokyo-brunch/fullsend-lab`: triage reached the mint and got the app-installation `422`, not a `403 not enrolled`). No `mint enroll` is ever needed.
+- **`FULLSEND_INFERENCE_GATEWAY_API_KEY` must be a repo secret on every repo** in the manifest. `repos install` probes repo-level secrets only — an org secret works at runtime but install refuses to write and `repos status` reports permanent drift. Set it per repo (`gh secret set FULLSEND_INFERENCE_GATEWAY_API_KEY -R <owner/repo>`).
+- **No globs for `butler54`** in `repos.yaml`: glob expansion calls `GET /orgs/{org}/repos` and `/orgs/butler54` is 404 (it is a user account). One `butler54/*` entry aborts the whole run, even filtered runs. Use explicit entries (the manifest does).
+- A GitHub **user account has no org-level secrets or variables** at all; the two orgs do, but nothing in this fleet uses them — the manifest is the single config channel so all owners behave identically.
 - `tracker: github: {}` scopes agents to the repo; the install-time default grants cross-repo issue creation in the fullsend-ai org.
 - Agent entry name is `code`, not `coder`. All 10 pr-review personas need `subagents:` overrides (they default to Vertex); the persona list can drift with `fullsend-ai/agents` updates.
 - Model map (descending power: `DeepSeek-V4.1-Flash` > `glm-5-3` >> `Muse-Spark`), mapped from the Anthropic tiers the built-in agents presume (`opus`/`sonnet`/`haiku`):

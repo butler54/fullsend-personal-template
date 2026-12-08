@@ -1,0 +1,149 @@
+# Fleet manifest for `fullsend repos install` (fullsend v0.58.0).
+# https://github.com/fullsend-ai/fullsend/blob/main/docs/cli/repos.md
+#
+# Owners: butler54 (user account) + tempest-concorde (org).
+# tokyo-brunch is intentionally absent: its public surface is dormant and
+# fullsend-lab is a disposable probe fixture.
+#
+# HARD CONSTRAINTS baked into this file's shape:
+# - butler54 entries are EXPLICIT, never globs. Glob expansion calls
+#   GET /orgs/{org}/repos only; /orgs/butler54 is 404, and one bad glob
+#   aborts the entire run, including filtered runs.
+# - The gateway api-key probe reads repo-level secrets only
+#   (GET /repos/{o}/{r}/actions/secrets/...). FULLSEND_INFERENCE_GATEWAY_API_KEY
+#   must exist as a REPO secret on every entry before install converges it.
+#   An org secret works at runtime but install refuses to write without it.
+# - There is no fullsend-ai-fix app; `fix` shares the coder app.
+#
+# Install waves (positional selectors; converge selectively, never unfiltered
+# on the first pass):
+#   wave 1 (P0):  sandboxctl, containers, minilab, fw-os, fw-app, fw-cicd
+#   wave 2 (P1):  everything below the wave marker (13 repos, incl. the
+#                 fork-profile entries and nas)
+version: 1
+
+defaults:
+  config:
+    runtime: pi
+    # Empty github block = no cross-repo issue creation. The compiled default
+    # would let triage/retro file issues into fullsend-ai/fullsend and
+    # fullsend-ai/agents.
+    tracker:
+      github: {}
+    allowed_remote_resources:
+      - https://raw.githubusercontent.com/fullsend-ai/fullsend/
+      - https://raw.githubusercontent.com/fullsend-ai/agents/
+    inference:
+      gateway:
+        url: https://api.enmaas.devshift.net
+        auth: api-key
+        models:
+          rits/zai-org/glm-5-3:
+            api: openai-completions
+          rits/deepseek-ai/DeepSeek-V4.1-Flash-1017:
+            api: openai-completions
+          rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4:
+            api: openai-completions
+    # Tier map (descending power): DeepSeek-V4.1-Flash = opus-class,
+    # glm-5-3 = sonnet-class, Muse-Spark = haiku-class. The merge-gating
+    # loop gets the strongest model; effort is pinned high (pi parents
+    # default to --thinking high anyway; the pin guards against a default
+    # change). Sub-agent children are hard-pinned to --thinking medium by
+    # fullsend (20-minute review budget) — do not raise them.
+    agents:
+      - name: triage
+        model: gateway/rits/zai-org/glm-5-3
+        effort: high
+      - name: code
+        model: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+        effort: high
+      - name: fix
+        model: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+        effort: high
+      - name: review
+        model: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+        effort: high
+        subagents:
+          correctness: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+          security: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+          challenger: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+          risk-assessment: gateway/rits/zai-org/glm-5-3
+          intent-coherence: gateway/rits/zai-org/glm-5-3
+          cross-repo-contracts: gateway/rits/zai-org/glm-5-3
+          security-triage: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
+          docs-currency: gateway/rits/zai-org/glm-5-3
+          style-conventions: gateway/rits/zai-org/glm-5-3
+          user-experience: gateway/rits/zai-org/glm-5-3
+      - name: retro
+        model: gateway/rits/zai-org/glm-5-3
+        effort: high
+        subagents:
+          default: gateway/rits/zai-org/glm-5-3
+      - name: prioritize
+        model: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
+        effort: high
+
+github:
+  mint_url: https://mint.fullsend.sh
+  fullsend_ref: v0.58.0
+  app_set: fullsend-ai
+  repos:
+    # ---- wave 1 (P0): active source repos ----
+    - name: butler54/sandboxctl
+    - name: butler54/containers
+    - name: butler54/minilab
+    - name: tempest-concorde/fw-os
+    - name: tempest-concorde/fw-app
+    - name: tempest-concorde/fw-cicd
+
+    # ---- wave 2 (P1): everything below installs only after wave 1 is
+    # proven. Converge with explicit selectors, never unfiltered. ----
+    # Fork profile (anchor, aliased by every fork entry below): review only
+    # on explicit /fs-review, no auto-code from triage (discretionary), no
+    # cross-repo issue creation (inherited from defaults). The YAML alias is
+    # verified: fullsend's loader expands it into every referencing entry.
+    # The first `repos install` rewrites repos.yaml (trace_context) and
+    # expands the anchors at that point.
+    # See docs/fork-workflow.md for the upstream procedure.
+    - name: butler54/coco-pattern
+      config: &fork_profile
+        agents:
+          - name: triage
+            harness:
+              env:
+                runner:
+                  TRIAGE_AUTO_CODE: discretionary
+                sandbox:
+                  TRIAGE_AUTO_CODE: discretionary
+          - name: review
+            trigger: >-
+              event.transition.kind == "comment_added"
+              && has(event.transition.comment.command)
+              && event.transition.comment.command == "/fs-review"
+              && event.actor.kind == "human"
+    - name: butler54/trustee-bootstrap
+      config: *fork_profile
+    - name: butler54/mdformat-frontmatter
+    - name: butler54/multitenant-ingress
+    - name: butler54/confidential-samples-and-testing
+    - name: butler54/sandboxctl-cicd
+    - name: butler54/enhancement-proposals
+      config: *fork_profile
+    - name: butler54/layered-zero-trust
+      config: *fork_profile
+    - name: butler54/sandboxed-containers-chart
+      config: *fork_profile
+    - name: butler54/sandboxed-policies-chart
+      config: *fork_profile
+    - name: butler54/trustee-chart
+      config: *fork_profile
+    - name: butler54/k8s-netperf
+      config: *fork_profile
+    - name: butler54/nas
+
+    # Deliberately EXCLUDED (do not add without reading docs/fork-workflow.md):
+    # - butler54/osac: upstream already ships .fullsend/ in the fork's
+    #   default branch; install would rewrite it and guarantee a permanent
+    #   diff against upstream. Needs a dedicated decision.
+    # - every *-gsd private twin: automation mirrors; the public repos are
+    #   the merge targets.
