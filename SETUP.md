@@ -45,6 +45,22 @@ selector. Forks (coco-pattern, trustee-bootstrap, enhancement-proposals,
 layered-zero-trust, sandboxed-containers-chart, sandboxed-policies-chart,
 trustee-chart, k8s-netperf) follow [docs/fork-workflow.md](docs/fork-workflow.md).
 
+`repos.yaml` is **fullsend-generated**: every `repos install` rewrites it
+(trace_context persistence) and strips comments. This file is the documentation
+of record for what the manifest means — do not document intent in repos.yaml.
+
+- **Wave 1 (P0):** sandboxctl, containers, minilab, fw-os, fw-app, fw-cicd
+- **Wave 2 (P1, install after wave 1 is proven):** coco-pattern,
+  trustee-bootstrap, mdformat-frontmatter, multitenant-ingress,
+  confidential-samples-and-testing, sandboxctl-cicd, enhancement-proposals,
+  layered-zero-trust, sandboxed-containers-chart, sandboxed-policies-chart,
+  trustee-chart, k8s-netperf, nas
+- **Excluded:** `osac` (upstream ships `.fullsend/` in the fork's default
+  branch; install would rewrite it and guarantee a permanent diff vs
+  upstream); every `*-gsd` private twin (automation mirrors; the public
+  repos are the merge targets); all of tokyo-brunch (dormant public surface;
+  `fullsend-lab` is the disposable probe fixture).
+
 ## Gotchas (all verified against v0.58.0 source)
 
 - Gateway URL must **not** end in `/v1` — hard validation error; the runner appends `/v1/...` itself.
