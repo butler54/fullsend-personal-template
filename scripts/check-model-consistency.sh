@@ -16,6 +16,8 @@ extract_setup_models() {
 # Keys of the gateway "models:" mapping in a YAML file: lines indented
 # deeper than "models:" that are bare mapping keys (end with ":"),
 # stopping at the first line indented no deeper than "models:" itself.
+# Blank lines inside the block are skipped (they carry no indentation
+# and must not end the scan).
 extract_yaml_models() {
     awk '
         /^[[:space:]]*models:[[:space:]]*$/ {
@@ -24,6 +26,7 @@ extract_yaml_models() {
             next
         }
         in_models {
+            if ($0 ~ /^[[:space:]]*$/) next
             line_indent = match($0, /[^[:space:]]/) - 1
             if (line_indent <= indent) {
                 in_models = 0
