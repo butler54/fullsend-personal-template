@@ -73,10 +73,10 @@ of record for what the manifest means — do not document intent in repos.yaml.
 - A GitHub **user account has no org-level secrets or variables** at all; the two orgs do, but nothing in this fleet uses them — the manifest is the single config channel so all owners behave identically.
 - `tracker: github: {}` scopes agents to the repo; the install-time default grants cross-repo issue creation in the fullsend-ai org.
 - Agent entry name is `code`, not `coder`. All 10 pr-review personas need `subagents:` overrides (they default to Vertex); the persona list can drift with `fullsend-ai/agents` updates.
-- Model map (descending power: `DeepSeek-V4.1-Flash` > `glm-5-3` >> `Muse-Spark`), mapped from the Anthropic tiers the built-in agents presume (`opus`/`sonnet`/`haiku`):
-  - **DeepSeek** (opus-class): `code`, `fix`, `review` + the `correctness`/`security`/`challenger` personas — everything that can block a PR.
-  - **GLM** (sonnet-class): `triage`, `retro` + the sonnet personas (`risk-assessment`, `intent-coherence`, `cross-repo-contracts`, `docs-currency`, `style-conventions`, `user-experience`).
-  - **Muse** (haiku-class): `prioritize` + the `security-triage` persona — the two places where a miss is cheapest.
+- Model map (policy reset 2026-12-09 — **DeepSeek removed**, not in the gateway models list at all):
+  - **GLM-5.3** (strongest SWE model, majority): `code`, `fix`, `review`, `triage`, retro's children, and the `correctness`/`security`/`challenger` personas — everything that writes or gates code.
+  - **Inkling-2-Small** (deliberate analyst — verified precise on subtle analysis where GLM over-deliberates to a dead stop): `retro` + the analysis personas (`risk-assessment`, `intent-coherence`, `cross-repo-contracts`).
+  - **Muse** (mechanical, lowest stakes): `prioritize` + the `security-triage`, `docs-currency`, `style-conventions`, `user-experience` personas.
 - Effort: every agent entry pins `effort: high`. On pi the parent already runs `--thinking high` when unset; the pin guards against a default change. Sub-agent children are hard-pinned to `--thinking medium` by fullsend regardless of the agent's effort (a full pr-review roster at `high` overran the 20-minute review budget); `FULLSEND_PI_SUBAGENT_THINKING` is the only override — leave it alone.
 - Keep `allowed_remote_resources` as-is — the built-in agents resolve from those prefixes.
 - `FULLSEND_MINT_URL` (set by setup) is GitHub bot identity, not inference auth — required even with api-key gateway auth.

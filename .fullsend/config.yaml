@@ -38,7 +38,7 @@ inference:
         models:
             rits/zai-org/glm-5-3:
                 api: openai-completions
-            rits/deepseek-ai/DeepSeek-V4.1-Flash-1017:
+            rits/thinkingmachines/Inkling-2-Small:
                 api: openai-completions
             rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4:
                 api: openai-completions
@@ -46,11 +46,14 @@ inference:
 # Pin every built-in agent to a gateway model (otherwise the harness default
 # resolves to anthropic-vertex/claude-opus-5-5). Names: code, NOT coder.
 #
-# Tier map (descending power): DeepSeek-V4.1-Flash = opus-class,
-# glm-5-3 = sonnet-class, Muse-Spark = haiku-class. The merge-gating loop
-# (code/fix/review + correctness/security/challenger) gets the strongest
-# model; triage/retro and the sonnet personas get GLM; Muse owns only
-# prioritize and security-triage, where a miss is cheapest.
+# Model map (policy: DeepSeek removed 2026-12-09): GLM-5.3 is the strongest
+# SWE model and takes the majority — the whole merge-gating loop (code, fix,
+# review + correctness/security/challenger) plus triage and retro's children.
+# Inkling-2-Small is the deliberate analyst (verified: precise on subtle
+# analysis where GLM over-deliberates) — retro and the analysis personas
+# (risk-assessment, intent-coherence, cross-repo-contracts). Muse takes the
+# mechanical, lowest-stakes seats (prioritize, docs-currency,
+# style-conventions, user-experience, security-triage).
 #
 # effort: pi runs the parent at --thinking <effort>; unset already means
 # high, pinned here so a default change cannot lower it. Sub-agent children
@@ -63,32 +66,32 @@ agents:
       effort: high
     - name: code
       runtime: pi
-      model: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+      model: gateway/rits/zai-org/glm-5-3
       effort: high
     - name: fix
       runtime: pi
-      model: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+      model: gateway/rits/zai-org/glm-5-3
       effort: high
     - name: review
       runtime: pi
-      model: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+      model: gateway/rits/zai-org/glm-5-3
       effort: high
       # pr-review personas each carry their own frontmatter model (would
       # resolve to Vertex); every persona needs an explicit override.
       subagents:
-          correctness: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
-          security: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
-          challenger: gateway/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
-          risk-assessment: gateway/rits/zai-org/glm-5-3
-          intent-coherence: gateway/rits/zai-org/glm-5-3
-          cross-repo-contracts: gateway/rits/zai-org/glm-5-3
+          correctness: gateway/rits/zai-org/glm-5-3
+          security: gateway/rits/zai-org/glm-5-3
+          challenger: gateway/rits/zai-org/glm-5-3
+          risk-assessment: gateway/rits/thinkingmachines/Inkling-2-Small
+          intent-coherence: gateway/rits/thinkingmachines/Inkling-2-Small
+          cross-repo-contracts: gateway/rits/thinkingmachines/Inkling-2-Small
           security-triage: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
-          docs-currency: gateway/rits/zai-org/glm-5-3
-          style-conventions: gateway/rits/zai-org/glm-5-3
-          user-experience: gateway/rits/zai-org/glm-5-3
+          docs-currency: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
+          style-conventions: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
+          user-experience: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
     - name: retro
       runtime: pi
-      model: gateway/rits/zai-org/glm-5-3
+      model: gateway/rits/thinkingmachines/Inkling-2-Small
       effort: high
       # retro's children name no persona, so "default" covers them.
       subagents:
