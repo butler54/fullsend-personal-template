@@ -15,9 +15,12 @@ Reference files from a working v0.58.0 deployment (tested 12/12 E2E: triage → 
      --inference-gateway-url https://api.enmaas.devshift.net \
      --inference-gateway-auth api-key \
      --inference-gateway-model rits/zai-org/glm-5-3=openai-completions \
-     --inference-gateway-model rits/deepseek-ai/DeepSeek-V4.1-Flash-1017=openai-completions \
+     --inference-gateway-model rits/thinkingmachines/Inkling-2-Small=openai-completions \
      --inference-gateway-model rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4=openai-completions
    ```
+   The model flags must stay in sync with `inference.gateway.models` in
+   `repos.yaml` and `.fullsend/config.yaml` — `scripts/check-model-consistency.sh`
+   verifies this.
 4. Set the secret: `gh secret set FULLSEND_INFERENCE_GATEWAY_API_KEY -R <owner/repo>` (enmaas API key).
 5. Replace the generated `.fullsend/config.yaml` with the one in this repo — the generated one lacks the `agents:` model/effort pins (without them every agent resolves to Vertex `opus` and fails).
 6. Validate: `fullsend lint --fullsend-dir .fullsend` and (with `FULLSEND_INFERENCE_GATEWAY_API_KEY` exported) `fullsend inference gateway status <owner/repo> --fullsend-dir .fullsend`.
