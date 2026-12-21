@@ -40,20 +40,20 @@ inference:
                 api: openai-completions
             rits/thinkingmachines/Inkling-2-Small:
                 api: openai-completions
-            rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4:
+            rits/Amazon-FMR/Ergo:
                 api: openai-completions
 
 # Pin every built-in agent to a gateway model (otherwise the harness default
 # resolves to anthropic-vertex/claude-opus-5-5). Names: code, NOT coder.
 #
-# Model map (policy: DeepSeek removed 2026-12-09): GLM-5.3 is the strongest
-# SWE model and takes the majority — the whole merge-gating loop (code, fix,
-# review + correctness/security/challenger) plus triage and retro's children.
-# Inkling-2-Small is the deliberate analyst (verified: precise on subtle
-# analysis where GLM over-deliberates) — retro and the analysis personas
-# (risk-assessment, intent-coherence, cross-repo-contracts). Muse takes the
-# mechanical, lowest-stakes seats (prioritize, docs-currency,
-# style-conventions, user-experience, security-triage).
+# Model map (policy reset 2026-12-21 — three-way split, Muse retired): GLM-5.3
+# writes (code, triage) and counter-reviews (challenger); Ergo — broadly
+# equivalent to GLM-5.3 — evaluates and repairs (review, fix, correctness,
+# security) so generation and evaluation sit on different model families;
+# Inkling-2-Small takes retro, the analysis personas (risk-assessment,
+# intent-coherence, cross-repo-contracts), the mechanical personas
+# (security-triage, docs-currency, style-conventions, user-experience)
+# and prioritize.
 #
 # effort: pi runs the parent at --thinking <effort>; unset already means
 # high, pinned here so a default change cannot lower it. Sub-agent children
@@ -70,25 +70,25 @@ agents:
       effort: high
     - name: fix
       runtime: pi
-      model: gateway/rits/zai-org/glm-5-3
+      model: gateway/rits/Amazon-FMR/Ergo
       effort: high
     - name: review
       runtime: pi
-      model: gateway/rits/zai-org/glm-5-3
+      model: gateway/rits/Amazon-FMR/Ergo
       effort: high
       # pr-review personas each carry their own frontmatter model (would
       # resolve to Vertex); every persona needs an explicit override.
       subagents:
-          correctness: gateway/rits/zai-org/glm-5-3
-          security: gateway/rits/zai-org/glm-5-3
+          correctness: gateway/rits/Amazon-FMR/Ergo
+          security: gateway/rits/Amazon-FMR/Ergo
           challenger: gateway/rits/zai-org/glm-5-3
           risk-assessment: gateway/rits/thinkingmachines/Inkling-2-Small
           intent-coherence: gateway/rits/thinkingmachines/Inkling-2-Small
           cross-repo-contracts: gateway/rits/thinkingmachines/Inkling-2-Small
-          security-triage: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
-          docs-currency: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
-          style-conventions: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
-          user-experience: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
+          security-triage: gateway/rits/thinkingmachines/Inkling-2-Small
+          docs-currency: gateway/rits/thinkingmachines/Inkling-2-Small
+          style-conventions: gateway/rits/thinkingmachines/Inkling-2-Small
+          user-experience: gateway/rits/thinkingmachines/Inkling-2-Small
     - name: retro
       runtime: pi
       model: gateway/rits/thinkingmachines/Inkling-2-Small
@@ -98,5 +98,5 @@ agents:
           default: gateway/rits/zai-org/glm-5-3
     - name: prioritize
       runtime: pi
-      model: gateway/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
+      model: gateway/rits/thinkingmachines/Inkling-2-Small
       effort: high
