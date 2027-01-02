@@ -90,6 +90,14 @@ github:
                     secret: FULLSEND_TRACE_SIGNING_KEY
                 verification_keys:
                     active: Xgvk1uZlNxbg+aORDtS3mzlEFxO8D18ymQqnLmoAQ6c=
+            tracker:
+                github:
+                    allowed_targets:
+                        repos:
+                            - tempest-concorde/fw-app
+                            - tempest-concorde/fw-os
+                            - tempest-concorde/fw-cicd
+                            - tempest-concorde/fedora-bootc-pi
         - name: tempest-concorde/fw-app
           config:
             trace_context:
@@ -98,6 +106,14 @@ github:
                     secret: FULLSEND_TRACE_SIGNING_KEY
                 verification_keys:
                     active: /62syt00kxS0zassmSMhJ91uRo1488rBnmXk2kOGrNA=
+            tracker:
+                github:
+                    allowed_targets:
+                        repos:
+                            - tempest-concorde/fw-app
+                            - tempest-concorde/fw-os
+                            - tempest-concorde/fw-cicd
+                            - tempest-concorde/fedora-bootc-pi
         - name: tempest-concorde/fw-cicd
           config:
             trace_context:
@@ -106,6 +122,14 @@ github:
                     secret: FULLSEND_TRACE_SIGNING_KEY
                 verification_keys:
                     active: K3oF/MZQvtl2GW9Q9SWnbQK2iBCThNwuVTMUnjYCaLA=
+            tracker:
+                github:
+                    allowed_targets:
+                        repos:
+                            - tempest-concorde/fw-app
+                            - tempest-concorde/fw-os
+                            - tempest-concorde/fw-cicd
+                            - tempest-concorde/fedora-bootc-pi
         - name: butler54/coco-pattern
           config:
             agents:
@@ -298,6 +322,14 @@ github:
                     secret: FULLSEND_TRACE_SIGNING_KEY
                 verification_keys:
                     active: x2Z3dFAq4M5CUY6Vg7lKJJ8Bou3834SVB0oFZgLMD+4=
+            tracker:
+                github:
+                    allowed_targets:
+                        repos:
+                            - tempest-concorde/fw-app
+                            - tempest-concorde/fw-os
+                            - tempest-concorde/fw-cicd
+                            - tempest-concorde/fedora-bootc-pi
         - name: tempest-concorde/rhel-dev
           config:
             trace_context:

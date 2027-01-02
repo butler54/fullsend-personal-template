@@ -62,6 +62,35 @@ of record for what the manifest means — do not document intent in repos.yaml.
   repos are the merge targets); all of tokyo-brunch (dormant public surface;
   `fullsend-lab` is the disposable probe fixture).
 
+## Flight Wall cross-repo routing (issue #6)
+
+The four fullsend-installed `tempest-concorde` repos (`fw-app`, `fw-os`,
+`fw-cicd`, `fedora-bootc-pi`) carry per-repo `config.tracker.github.allowed_targets`
+listing exactly those four **public** repos. Intent and caveats:
+
+- **fw-gsd is deliberately excluded and stays operator-driven.** It is a
+  *private* repo, and mint tokens are scoped to the source repo only, so
+  cross-repo issue creation into it fails at the GitHub API even after
+  `allowed_targets` admits it (public targets work regardless of token scope —
+  fullsend-ai/fullsend#3648). Excluding it makes triage refuse the destination
+  at the policy layer and leave a draft issue for a human instead of a failed
+  API call. Installing fullsend on fw-gsd would NOT fix this (token scope, not
+  app coverage — all five apps are installed org-wide `all`), and fw-gsd is not
+  a fullsend target per its own constitution.
+- **`allowed_remote_resources` was NOT extended with a fw-gsd raw prefix.** It
+  is a supply-chain allowlist for fullsend's own resource resolution
+  (agents/skills/plugins/`base:`), fetched unauthenticated — a private repo
+  would 404 — and it does not grant agents any doc-reading capability. Agents
+  read `AGENTS.md` from their checkout; cross-repo reads go through read-only
+  `gh api`, which works for the public fw repos only.
+- **Cross-repo-filed issues land unlabeled**: the source-scoped token lacks
+  label-write on the target, so the target repo's triage does not auto-start;
+  run `/fs-triage` manually there (fullsend-ai/fullsend#5909).
+- **Planning context travels in-band**: fw-gsd is private, so agents cannot
+  follow links to specs/constitution at run time. Each repo's `AGENTS.md`
+  carries the cross-repo map; relevant spec/plan excerpts must be pasted into
+  the issue body (see the fw issue templates).
+
 ## Gotchas (all verified against v0.58.0/v0.59.0 source)
 
 - Gateway URL must **not** end in `/v1` — hard validation error; the runner appends `/v1/...` itself.
