@@ -86,10 +86,29 @@ listing exactly those four **public** repos. Intent and caveats:
 - **Cross-repo-filed issues land unlabeled**: the source-scoped token lacks
   label-write on the target, so the target repo's triage does not auto-start;
   run `/fs-triage` manually there (fullsend-ai/fullsend#5909).
+- **Cross-repo `move` is only partially functional**: the destination issue
+  IS created (public targets accept creation regardless of token scope), but
+  the move then aborts posting the cross-link comment on the destination —
+  `403 Resource not accessible by integration` — leaving the source open and
+  the run failed. Cross-repo `split`/prerequisite **creation** works cleanly.
+  Humans transfer misfiled issues with `gh issue transfer` instead. Verified
+  live in fw-app (test issue #77 → fw-os#118).
 - **Planning context travels in-band**: fw-gsd is private, so agents cannot
   follow links to specs/constitution at run time. Each repo's `AGENTS.md`
   carries the cross-repo map; relevant spec/plan excerpts must be pasted into
   the issue body (see the fw issue templates).
+- **Triage harness overlay (`env.runner.FULLSEND_DIR: ${FULLSEND_DIR}`)**:
+  required for the cross-repo moves/creates to work at all. The built-in
+  triage harness's GitHub/GitLab overlays do not set `FULLSEND_DIR` in
+  `env.runner` (only the Jira overlay does), so the post-script inherits the
+  *relative* `FULLSEND_DIR=.fullsend` from the action while running with
+  CWD = the run output directory — `fullsend issues move/create` then finds no
+  config and allows only the source repo, denying every cross-repo target with
+  "add it to connections.github.allowed_targets.repos". The overlay injects the
+  absolute path (fullsend expands `${FULLSEND_DIR}` in `env.runner` values).
+  Verified live: without it fw-app → fw-os move is denied at the policy layer;
+  with the absolute path the same move succeeds. Remove the overlay once the
+  upstream harness fix (fullsend-ai/agents, GitHub/GitLab overlays) ships.
 
 ## Gotchas (all verified against v0.58.0/v0.59.0 source)
 

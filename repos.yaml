@@ -98,6 +98,12 @@ github:
                             - tempest-concorde/fw-os
                             - tempest-concorde/fw-cicd
                             - tempest-concorde/fedora-bootc-pi
+            agents:
+                - name: triage
+                  harness:
+                    env:
+                        runner:
+                            FULLSEND_DIR: ${FULLSEND_DIR}
         - name: tempest-concorde/fw-app
           config:
             trace_context:
@@ -114,6 +120,12 @@ github:
                             - tempest-concorde/fw-os
                             - tempest-concorde/fw-cicd
                             - tempest-concorde/fedora-bootc-pi
+            agents:
+                - name: triage
+                  harness:
+                    env:
+                        runner:
+                            FULLSEND_DIR: ${FULLSEND_DIR}
         - name: tempest-concorde/fw-cicd
           config:
             trace_context:
@@ -130,6 +142,12 @@ github:
                             - tempest-concorde/fw-os
                             - tempest-concorde/fw-cicd
                             - tempest-concorde/fedora-bootc-pi
+            agents:
+                - name: triage
+                  harness:
+                    env:
+                        runner:
+                            FULLSEND_DIR: ${FULLSEND_DIR}
         - name: butler54/coco-pattern
           config:
             agents:
@@ -330,6 +348,12 @@ github:
                             - tempest-concorde/fw-os
                             - tempest-concorde/fw-cicd
                             - tempest-concorde/fedora-bootc-pi
+            agents:
+                - name: triage
+                  harness:
+                    env:
+                        runner:
+                            FULLSEND_DIR: ${FULLSEND_DIR}
         - name: tempest-concorde/rhel-dev
           config:
             trace_context:
